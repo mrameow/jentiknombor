@@ -2,8 +2,8 @@
 const O = 'stroke="#3a2413" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
 const svg = (s) => `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
 export const ICON = {
-  play: svg(`<path d="M32 17 L82 50 L32 83 Z" fill="#fffaf0" ${O}/>`),
-  next: svg(`<path d="M14 38 H50 V18 L88 50 L50 82 V62 H14 Z" fill="#fffaf0" ${O}/>`),
+  play: svg(`<g stroke-linejoin="round" stroke-linecap="round"><path d="M30 25 L72 50 L30 75 Z" fill="#3a2413" stroke="#3a2413" stroke-width="26"/><path d="M30 25 L72 50 L30 75 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="10"/></g>`),
+  next: svg(`<g stroke-linejoin="round" stroke-linecap="round"><path d="M16 41 H51 V24 L83 50 L51 76 V59 H16 Z" fill="#3a2413" stroke="#3a2413" stroke-width="20"/><path d="M16 41 H51 V24 L83 50 L51 76 V59 H16 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="5"/></g>`),
   home: svg(`<path d="M22 82 V46 H78 V82 Z" fill="#d9ad66" ${O}/><path d="M42 82 V58 H58 V82" fill="#5b3a20" ${O}/><path d="M8 51 L50 14 L92 51 L80 55 L50 32 L20 55 Z" fill="#fffaf0" ${O}/>`),
   music: svg(`<path d="M36 72 V22 L80 13 V62" fill="none" stroke="#3a2413" stroke-width="19" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="25" cy="73" rx="15" ry="12" fill="#fffaf0" ${O}/><ellipse cx="69" cy="63" rx="15" ry="12" fill="#fffaf0" ${O}/><path d="M36 72 V22 L80 13 V62" fill="none" stroke="#fffaf0" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`),
   nomusic: svg(`<g opacity=".55"><path d="M36 72 V22 L80 13 V62" fill="none" stroke="#3a2413" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="25" cy="73" rx="15" ry="12" fill="#3a2413"/><ellipse cx="69" cy="63" rx="15" ry="12" fill="#3a2413"/></g><path d="M14 14 L86 86" stroke="#3a2413" stroke-width="19" stroke-linecap="round"/><path d="M14 14 L86 86" stroke="#e4574a" stroke-width="10" stroke-linecap="round"/>`),

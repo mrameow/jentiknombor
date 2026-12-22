@@ -25,4 +25,4 @@ Klik dua kali `index.html`.
 - `npm install` sekali, kemudian `npm run build`. Tambah `-- --audio` bila muzik berubah.
 - `src/`: `sums.js` (soalan), `room.js` (kelas dan papan juara), `pupils.js` (budak dan tangan), `caps.js` (penutup), `pictures.js` (gambar), `main.js` (permainan).
 - `bash tools/logo/make.sh <folder>` melukis logo, dan `resize.ps1` menyimpannya.
-- Menggunakan Three.js (MIT), huruf Andika dan Baloo 2 (OFL).
+- Menggunakan Three.js (MIT), huruf Baloo 2 (OFL) dan huruf cikgu sendiri, Readable (dibuat daripada Azim).

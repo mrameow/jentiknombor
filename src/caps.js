@@ -16,9 +16,9 @@ const base = {}, tex = {}, disc = new THREE.CircleGeometry(0.43, 40).rotateX(-Ma
 function body(color, outline) { const k = color + outline; if (!base[k]) { const [a, c] = CAP[color], b = new Builder(); b.add(crown(), a, { top: c }); b.add(G.torus(0.425, 0.012, 40), 0xffffff, { p: [0, 0.188, 0], r: [Math.PI / 2, 0, 0], s: [1, 1, 0.5] }); base[k] = b.build({ outline }); } return base[k].clone(); }
 /* tulisan putih, garis gelap: jelas dari jauh */
 export function face(key, draw) { if (!tex[key]) tex[key] = new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, draw), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); return tex[key]; }
-const num = (n) => face('n' + n, (x) => { const s = String(n); x.font = `700 ${s.length > 1 ? 172 : 222}px Andika`; x.textAlign = 'center'; x.lineJoin = 'round'; const m = x.measureText(s), y = 128 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; x.strokeStyle = '#2b2a1c'; x.lineWidth = 24; x.strokeText(s, 128, y); x.fillStyle = '#fffdf4'; x.fillText(s, 128, y); });
+const num = (n) => face('n' + n, (x) => { const s = String(n); x.font = `700 ${s.length > 1 ? 172 : 222}px Readable`; x.textAlign = 'center'; x.lineJoin = 'round'; const m = x.measureText(s), X = 128 + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, y = 128 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; x.strokeStyle = '#2b2a1c'; x.lineWidth = 24; x.strokeText(s, X, y); x.fillStyle = '#fffdf4'; x.fillText(s, X, y); });
 export function makeCap(color, n = null, { outline = 0.02, art = null } = {}) {
   const g = new THREE.Group(), m = body(color, outline); g.add(m); const top = new THREE.Mesh(disc, toon(0xffffff)); top.position.y = 0.197; top.visible = false; g.add(top);
-  g.userData = { n: null, set(v) { top.visible = v != null; if (v != null) top.material = num(v); } }; g.userData.n = n; if (document.fonts.check('700 40px Andika')) g.userData.set(n); if (art) { top.visible = true; top.material = face(art, (x) => paintArt(x, art)); } return softEdge(g);
+  g.userData = { n: null, set(v) { top.visible = v != null; if (v != null) top.material = num(v); } }; g.userData.n = n; if (document.fonts.check('700 40px Readable')) g.userData.set(n); if (art) { top.visible = true; top.material = face(art, (x) => paintArt(x, art)); } return softEdge(g);
 }
 export { crown };

@@ -163,4 +163,6 @@ export function canvasTex(w, h, draw, { repeat = null, srgb = true } = {}) {
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
   return t;
 }
+/* tulisan di tengah: separuh tinggi huruf besar di atas dan di bawah y */
+export function mid(x, s, X, y, max) { x.textBaseline = 'alphabetic'; const m = x.measureText('H'); x.fillText(s, X, y + m.actualBoundingBoxAscent / 2, max); }
 export const css = (hex) => '#' + new THREE.Color(hex).getHexString();

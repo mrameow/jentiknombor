@@ -1,6 +1,6 @@
 /* room.js — bilik darjah, ikut gambar cikgu */
 import * as THREE from 'three';
-import { G, Builder, toon, toonVC, canvasTex, rng } from './art.js';
+import { G, Builder, toon, toonVC, canvasTex, rng, mid } from './art.js';
 import { hibiscus, capCanvas } from './pictures.js';
 
 export const DESK = { y: 0.7, w: 1.85, d: 1.22 }, UNIT = 0.17; /* satu unit atas meja = 0.17 */
@@ -23,9 +23,9 @@ function chairGeo(b, x, z, ry) { const m = new THREE.Matrix4().compose(new THREE
 export const BOARD = [3.6, 1.76, ZB + 0.13]; let boardT = null;
 const board = { mesh: null, draw(rows) {
   const c = boardT.image, x = c.getContext('2d'); x.clearRect(0, 0, 1180, 1000); x.textBaseline = 'middle'; x.lineJoin = 'round'; const rr = (X, Y, w, h, r, f, lw = 6) => { x.beginPath(); x.roundRect(X, Y, w, h, r); x.fillStyle = f; x.fill(); if (lw) { x.lineWidth = lw; x.strokeStyle = '#3a2413'; x.stroke(); } };
-  rr(190, 28, 800, 132, 22, '#d8453c', 8); x.font = '700 88px Andika'; x.textAlign = 'center'; x.fillStyle = '#fffaf0'; x.fillText('PAPAN JUARA', 590, 98); for (const X of [225, 955]) { x.fillStyle = '#ffd23c'; x.beginPath(); x.arc(X, 58, 13, 0, 7); x.fill(); }
-  if (!rows.length) { rr(150, 330, 880, 320, 20, '#fffdf4'); x.fillStyle = '#3a2413'; x.font = '700 78px Andika'; x.fillText('Belum ada nama.', 590, 440); x.fillText('Jom main!', 590, 545); }
-  rows.forEach((r, i) => { const Y = 190 + i * 133; rr(60, Y, 1060, 118, 18, r.me ? '#ffe98f' : ['#fffdf4', '#eaf5ff', '#fdebf0'][i % 3], r.me ? 9 : 5); const medal = ['#f6c12f', '#c5ced6', '#d99a5e'][r.rank - 1]; if (medal) { x.fillStyle = medal; x.beginPath(); x.arc(130, Y + 59, 46, 0, 7); x.fill(); x.lineWidth = 6; x.strokeStyle = '#3a2413'; x.stroke(); } x.fillStyle = '#3a2413'; x.textAlign = 'center'; x.font = `700 ${r.rank > 9 ? 56 : 68}px Andika`; x.fillText(r.rank, 130, Y + 65); x.drawImage(capCanvas(r.pic, r.rim), 200, Y + 6, 106, 106); x.textAlign = 'left'; x.font = '700 72px Andika'; x.fillText(r.name, 335, Y + 63, 480); x.textAlign = 'right'; x.fillText(r.n, 985, Y + 63, 170); x.drawImage(capCanvas('', '#e9b63f'), 1005, Y + 17, 84, 84); });
+  rr(190, 28, 800, 132, 22, '#d8453c', 8); x.font = '700 88px Readable'; x.textAlign = 'center'; x.fillStyle = '#fffaf0'; mid(x, 'PAPAN JUARA', 590, 94); for (const X of [225, 955]) { x.fillStyle = '#ffd23c'; x.beginPath(); x.arc(X, 58, 13, 0, 7); x.fill(); }
+  if (!rows.length) { rr(150, 330, 880, 320, 20, '#fffdf4'); x.fillStyle = '#3a2413'; x.font = '700 78px Readable'; mid(x, 'Belum ada nama.', 590, 438); mid(x, 'Jom main!', 590, 542); }
+  rows.forEach((r, i) => { const Y = 190 + i * 133; rr(60, Y, 1060, 118, 18, r.me ? '#ffe98f' : ['#fffdf4', '#eaf5ff', '#fdebf0'][i % 3], r.me ? 9 : 5); const medal = ['#f6c12f', '#c5ced6', '#d99a5e'][r.rank - 1]; if (medal) { x.fillStyle = medal; x.beginPath(); x.arc(130, Y + 59, 46, 0, 7); x.fill(); x.lineWidth = 6; x.strokeStyle = '#3a2413'; x.stroke(); } x.fillStyle = '#3a2413'; x.textAlign = 'center'; x.font = `700 ${r.rank > 9 ? 56 : 68}px Readable`; mid(x, r.rank, 130, Y + 59); x.drawImage(capCanvas(r.pic, r.rim), 200, Y + 6, 106, 106); x.textAlign = 'left'; x.font = '700 72px Readable'; mid(x, r.name, 335, Y + 59, 480); x.textAlign = 'right'; mid(x, r.n, 985, Y + 59, 170); x.drawImage(capCanvas('', '#e9b63f'), 1005, Y + 17, 84, 84); });
   boardT.needsUpdate = true;
 } };
 
@@ -72,9 +72,9 @@ export function buildRoom(scene) {
   const main = new THREE.Group(); w.add(main); const t = new Builder(), L = 0x7d4a30, { w: dw, d: dd, y } = DESK; for (const s of [-1, 1]) { for (const q of [-1, 1]) t.add(G.box(0.08, y - 0.04, 0.08), L, { p: [s * (dw / 2 - 0.09), (y - 0.04) / 2, q * (dd / 2 - 0.09)] }); t.add(G.box(0.05, 0.06, dd - 0.2), L, { p: [s * (dw / 2 - 0.09), 0.14, 0] }); t.add(G.box(0.04, 0.17, dd - 0.16), 0x8d5638, { p: [s * (dw / 2 - 0.09), y - 0.13, 0] }); } t.add(G.box(dw - 0.18, 0.03, dd - 0.16), 0x8d5638, { p: [0, y - 0.22, 0] }); t.add(G.box(dw - 0.18, 0.17, 0.03), 0x8d5638, { p: [0, y - 0.13, -dd / 2 + 0.09] }); main.add(t.build({ outline: 0.007 }));
   const te = new Builder(); te.add(G.rbox(dw, 0.05, dd, 0.018), 0xb5803f, { p: [0, y - 0.026, 0] }); main.add(te.build({ outline: 0.007 })); const top = new THREE.Mesh(new THREE.PlaneGeometry(dw - 0.03, dd - 0.03).rotateX(-Math.PI / 2), toon(0xffffff, { map: wood(1024, 680, ['#cf9f5f', '#e0b577', '#b9854a']) })); top.position.y = y + 0.0015; top.receiveShadow = true; main.add(top);
 
-  const paint = () => { /* selepas huruf Andika sedia */
+  const paint = () => { /* selepas huruf Readable sedia */
   /* tulisan dan gambar di dinding */
-  const say = (s, col, size, cw, ch) => (x) => { x.font = `700 ${size}px Andika`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.fillStyle = col; x.fillText(s, cw / 2, ch / 2); }, Z = ZB + 0.07;
+  const say = (s, col, size, cw, ch) => (x) => { x.font = `700 ${size}px Readable`; x.textAlign = 'center'; x.fillStyle = col; mid(x, s, cw / 2, ch / 2); }, Z = ZB + 0.07;
   w.add(pic(2.5, 0.42, 1000, 168, say('Masa Itu Emas', '#c98a2b', 128, 1000, 168), 0.4, 2.75, Z), pic(0.95, 0.475, 512, 256, (x) => flag(x, 512, 256), 2.72, 2.85, Z)); w.add(pic(1.5, 0.32, 700, 150, say('Sayangilah', '#c23b33', 112, 700, 150), -0.62, 0.74, Z), pic(0.8, 0.32, 370, 150, say('Ilmu', '#c23b33', 112, 370, 150), 1.22, 0.74, Z));
   const fl = (x) => hibiscus(x, 128, 128, 106); w.add(pic(0.44, 0.44, 256, 256, fl, 0.35, 0.72, Z), pic(0.34, 0.34, 256, 256, fl, 0.72, 0.62, Z), pic(0.5, 0.5, 256, 256, fl, -2.0, 2.85, Z), pic(0.4, 0.4, 256, 256, fl, -2.35, 1.5, Z), pic(0.4, 0.4, 256, 256, fl, -3.9, 2.4, Z));
   const bc = document.createElement('canvas'); bc.width = 1180; bc.height = 1000; boardT = new THREE.CanvasTexture(bc); boardT.colorSpace = THREE.SRGBColorSpace; boardT.anisotropy = 8; const bm = new THREE.Mesh(new THREE.PlaneGeometry(1.63, 1.38), new THREE.MeshBasicMaterial({ map: boardT, transparent: true })); bm.position.set(...BOARD); w.add(bm); board.mesh = bm; const slip = pic(0.26, 0.34, 128, 168, (x) => { x.fillStyle = '#fffdf6'; x.fillRect(0, 0, 128, 168); x.strokeStyle = '#3a2413'; x.lineWidth = 3; x.strokeRect(1, 1, 126, 166); x.fillStyle = '#b9c2cc'; for (let i = 0; i < 6; i++) x.fillRect(16, 26 + i * 21, i % 3 ? 96 : 70, 6); }, 2.46, 1.35, ZB + 0.08); slip.rotation.z = -0.4; w.add(slip);
