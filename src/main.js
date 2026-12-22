@@ -1,5 +1,5 @@
 /* main.js — Jentik Nombor: tekan penutup yang betul, budak itu menjentiknya ke tempat kosong. */
-import { keepFresh, version } from './update.js';
+import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js';
 import * as THREE from 'three';
 import { clamp, lerp, canvasTex, toon } from './art.js';
 import { buildRoom, BOARD, DESK, UNIT } from './room.js';
@@ -86,10 +86,11 @@ let ready = false; function prepare() { if (!ready) { ready = true; sheet.add(as
 
 /* ---------- skrin utama ---------- */
 function clean() { jobs = []; aim = null; arrow.visible = false; paints.forEach(p => { p.position.y = 0; }); for (const k in hands) { const h = hands[k].near; hold(h, SIDE[k], ...REST(k)); h.userData.c = 0; h.userData.curl(0); } if (game) { game.all.forEach(o => o.parent && o.parent.remove(o)); game = null; } sheet.visible = false; hand.classList.remove('on'); pointer = null; }
-function corners(L, home) { const l = el('div', 'corner l', '', L), r = el('div', 'corner r', '', L); if (home) button('btn small', 'home', '', l, () => { A.fx('tap'); title(); }, 'Kembali'); button('btn small', musicOn ? 'music' : 'nomusic', '', r, (e, b) => { musicOn = !musicOn; save('music', musicOn); A.setMusic(musicOn); $('i', b).innerHTML = ICON[musicOn ? 'music' : 'nomusic']; }, 'Muzik'); if (document.documentElement.requestFullscreen) button('btn small', 'full', '', r, () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }, 'Skrin penuh'); }
+function corners(L, home) { const l = el('div', 'corner l', '', L), r = el('div', 'corner r', '', L); if (home) button('btn small', 'home', '', l, () => { A.fx('tap'); title(); }, 'Kembali'); button('btn small', musicOn ? 'music' : 'nomusic', '', r, (e, b) => { musicOn = !musicOn; save('music', musicOn); A.setMusic(musicOn); $('i', b).innerHTML = ICON[musicOn ? 'music' : 'nomusic']; }, 'Muzik'); screenButton((tap) => button('btn small', 'full', '', r, tap, 'Skrin penuh'), { big: 'Skrin penuh', small: 'Skrin kecil' }); }
 function title() {
   clean(); view = 'title'; deco.visible = true; drawBoard(); for (const k of Object.values(kids)) { k.userData.pose('table'); k.userData.look('smile'); }
   const L = newLayer('title'); corners(L); el('h1', 'logo', '<img src="logo.png" alt="Jentik Nombor" draggable="false">', L);
+  homeButton((tap) => { if (!L.isConnected) return; L.classList.add('homed'); button('btn small', 'home', '', $('.corner.l', L), () => { A.fx('tap'); tap(); }, 'Semua permainan'); });
   if (who) button('chip', '', `${capImg(who.pic, rim(who))}<b>${safe(who.name)}</b>`, L, () => { A.fx('tap'); whoScreen(); }, 'Tukar pemain: ' + who.name);
   const side = el('div', 'side', '', L); button('btn tag', 'cup', 'Juara', side, () => { A.fx('tap'); boardScreen(); }, 'Papan juara'); if (who) button('btn tag', 'jar', 'Balang', side, () => { A.fx('tap'); jarScreen(); }, 'Balang saya');
   const m = el('div', 'menu', '', L), pick = (k, t) => { const b = button('who ' + k + (hero === k ? ' on' : ''), '', t, m, () => choose(k)); b.dataset.k = k; }; pick('boy', 'Lelaki'); const go = button('btn go', 'play', 'Main', m, () => { A.fx('tap'); who && seen ? modes() : players.length ? whoScreen(true) : create(true); }); pick('girl', 'Perempuan'); point(() => over(go), 4);
