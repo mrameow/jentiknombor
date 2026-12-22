@@ -54,4 +54,4 @@ Cikgu bersetuju dengan pelan ini pada 22 Dis 2026.
 - Logo dan ikon: kucing dan penutup botol hijau.
 
 ## Langkah sekarang
-Permainan penuh siap dibina, menunggu cikgu cuba. Belum dicuba pada telefon sebenar. Belum dalam talian.
+Permainan penuh siap dibina, menunggu cikgu cuba. Belum dicuba pada telefon sebenar. Kod di github.com/mrameow/jentiknombor.
