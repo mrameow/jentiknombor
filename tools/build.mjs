@@ -5,5 +5,6 @@ function mp3(chans, sr, kbps) { const enc = new lame.Mp3Encoder(chans.length, sr
 if (process.argv.includes('--audio') || !fs.existsSync(at('sounds.js'))) { const m = (await import('./music.mjs')).render(); if (m.bad) throw new Error('music has NaN'); fs.writeFileSync(at('sounds.js'), 'window.JN_SOUNDS=' + JSON.stringify({ music: { d: mp3(m.chans, m.sr, 96).toString('base64'), start: m.loopStart, len: m.loop } }) + ';'); console.log('music', m.loop.toFixed(1) + ' s', 'rms', m.rms.toFixed(3)); }
 const font = (w) => fs.readFileSync(at('node_modules/@fontsource/andika/files', `andika-latin-${w}-normal.woff2`)).toString('base64');
 fs.writeFileSync(at('style.css'), [400, 700].map(w => `@font-face{font-family:Andika;font-weight:${w};src:url(data:font/woff2;base64,${font(w)}) format("woff2")}`).join('\n') + '\n' + fs.readFileSync(at('src/style.css'), 'utf8'));
-await esbuild.build({ entryPoints: [at('src/main.js')], bundle: true, minify: true, format: 'iife', target: 'es2020', outfile: at('game.js'), legalComments: 'none' });
-console.log('game.js', (fs.statSync(at('game.js')).size / 1024 | 0) + ' KB');
+const VERSION = /-v(\d+)'/.exec(fs.readFileSync(at('sw.js'), 'utf8'))[1]; /* one number for both: change it in sw.js, then build */
+await esbuild.build({ entryPoints: [at('src/main.js')], define: { VERSION }, bundle: true, minify: true, format: 'iife', target: 'es2020', outfile: at('game.js'), legalComments: 'none' });
+console.log('version', VERSION, 'game.js', (fs.statSync(at('game.js')).size / 1024 | 0) + ' KB');

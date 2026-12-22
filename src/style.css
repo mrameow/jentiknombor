@@ -69,3 +69,5 @@ input { pointer-events: auto; touch-action: auto; -webkit-user-select: text; use
 @media (max-height: 520px) and (orientation: landscape) { .faces { width: 98vw; max-width: none; gap: calc(var(--u) * .6); flex-wrap: nowrap; } }
 @media (orientation: portrait) { .faces { gap: calc(var(--u) * .8); } #ui .faces .card { width: calc(var(--u) * 7.4); height: calc(var(--u) * 7.4); } #ui .faces .card img { width: calc(var(--u) * 6.2); }
   .side { bottom: calc(var(--u) * 2 + env(safe-area-inset-bottom)); justify-content: space-between; padding: 0 calc(var(--u) * 1.2); } #ui .tag { flex-direction: column; gap: 0; width: calc(var(--u) * 7.2); height: calc(var(--u) * 7.4); font-size: calc(var(--u) * 1.6); } .tag i { width: calc(var(--u) * 3.7); height: calc(var(--u) * 3.7); } .title .btn.go { padding: 0 calc(var(--u) * 1.6) !important; font-size: calc(var(--u) * 3.4) !important; } }
+/* the version number, small in the corner */
+.ver { position: absolute; left: calc(10px + env(safe-area-inset-left)); bottom: calc(6px + env(safe-area-inset-bottom)); font-size: 14px; font-weight: 700; color: var(--ink); opacity: .7; pointer-events: none; }

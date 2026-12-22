@@ -1,6 +1,6 @@
 /* pupils.js — budak lelaki dan budak perempuan (ikut gambar cikgu), dan tangan yang menjentik */
 import * as THREE from 'three';
-import { G, Builder, toonVC, toonVC2, rng, lerp } from './art.js';
+import { G, Builder, softEdge, toonVC, toonVC2, rng, lerp } from './art.js';
 
 export const SKIN = { boy: 0xe2a273, girl: 0xf0bd92 };
 const NAVY = 0x2c4068, NAVY2 = 0x3a5282, SHIRT = 0xfdfcf8, SHADE = 0xd9dee6, HAIR = 0x2b2624, HAIR2 = 0x433b37, SHOE = 0x26242a;
@@ -85,7 +85,7 @@ export function makePupil(girl) {
       if (st.pose === 'wave') { ax[girl ? 0 : 1] = 0; az[girl ? 0 : 1] = -side * -1 * (2.35 + 0.3 * Math.sin(t * 9)); }
       arms.forEach((a, i) => { a.rotation.x += (ax[i] - a.rotation.x) * k; a.rotation.z += (az[i] - a.rotation.z) * k; }); head.rotation.x += (hx - head.rotation.x) * k; head.rotation.z += (hz - head.rotation.z) * k; body.rotation.x += (lean - body.rotation.x) * k; body.position.y += (by - body.position.y) * Math.min(1, k * 2); body.scale.y = 1 + br * 0.006;
     } };
-  return root;
+  return softEdge(root, 1.3);
 }
 
 /* ---------- tangan besar atas meja. Hujung jari telunjuk di (0,0,0), menghala ke -z ---------- */
@@ -105,5 +105,5 @@ export function makeHand(girl, { flat = false } = {}) {
     base.position.set(0.05, 0.42, 1.24); tip.position.z = -0.56; base.add(f1.build({ outline: 0.05 }), tip); tip.add(f2.build({ outline: 0.05 })); root.add(base);
   }
   /* k: 0 = lurus, 1 = digulung sedia menjentik */
-  root.userData = { bend(a) { arm.rotation.y = a; }, curl(k) { base.rotation.set(lerp(-0.12, 0.62, k), lerp(0.02, 0.35, k), 0); tip.rotation.set(lerp(-0.12, -2.25, k), 0, 0); } }; root.userData.curl(0); return root;
+  root.userData = { bend(a) { arm.rotation.y = a; }, curl(k) { base.rotation.set(lerp(-0.12, 0.62, k), lerp(0.02, 0.35, k), 0); tip.rotation.set(lerp(-0.12, -2.25, k), 0, 0); } }; root.userData.curl(0); return softEdge(root, 0.8);
 }

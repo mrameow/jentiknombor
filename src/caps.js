@@ -1,7 +1,7 @@
 /* caps.js — penutup botol: bentuk, nombor dan gambar hadiah */
 import * as THREE from 'three';
 import { paintArt } from './pictures.js';
-import { G, Builder, canvasTex, toonVC, toon } from './art.js';
+import { G, Builder, softEdge, canvasTex, toonVC, toon } from './art.js';
 
 export const CAP = { olive: [0x8a8a52, 0xc9c88e], green: [0x12793c, 0x35b862], gold: [0xb98222, 0xf4cf5a], red: [0xa92f2a, 0xe85d4e], blue: [0x255f9c, 0x4f9fe0], orange: [0xb8561a, 0xf58b3a], purple: [0x5f3a91, 0x9a6fd0], pink: [0xb03f74, 0xf07fb0] };
 export const COLORS = ['green', 'red', 'blue', 'orange', 'purple', 'pink'];
@@ -19,6 +19,6 @@ export function face(key, draw) { if (!tex[key]) tex[key] = new THREE.MeshBasicM
 const num = (n) => face('n' + n, (x) => { const s = String(n); x.font = `700 ${s.length > 1 ? 172 : 222}px Andika`; x.textAlign = 'center'; x.lineJoin = 'round'; const m = x.measureText(s), y = 128 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; x.strokeStyle = '#2b2a1c'; x.lineWidth = 24; x.strokeText(s, 128, y); x.fillStyle = '#fffdf4'; x.fillText(s, 128, y); });
 export function makeCap(color, n = null, { outline = 0.02, art = null } = {}) {
   const g = new THREE.Group(), m = body(color, outline); g.add(m); const top = new THREE.Mesh(disc, toon(0xffffff)); top.position.y = 0.197; top.visible = false; g.add(top);
-  g.userData = { n: null, set(v) { top.visible = v != null; if (v != null) top.material = num(v); } }; g.userData.n = n; if (document.fonts.check('700 40px Andika')) g.userData.set(n); if (art) { top.visible = true; top.material = face(art, (x) => paintArt(x, art)); } return g;
+  g.userData = { n: null, set(v) { top.visible = v != null; if (v != null) top.material = num(v); } }; g.userData.n = n; if (document.fonts.check('700 40px Andika')) g.userData.set(n); if (art) { top.visible = true; top.material = face(art, (x) => paintArt(x, art)); } return softEdge(g);
 }
 export { crown };

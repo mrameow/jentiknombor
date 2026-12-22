@@ -1,4 +1,5 @@
 /* main.js — Jentik Nombor: tekan penutup yang betul, budak itu menjentiknya ke tempat kosong. */
+import { keepFresh, version } from './update.js';
 import * as THREE from 'three';
 import { clamp, lerp, canvasTex, toon } from './art.js';
 import { buildRoom, BOARD, DESK, UNIT } from './room.js';
@@ -22,7 +23,7 @@ function drawBoard() { const all = ranked().filter(q => total(q.p) > 0), top = a
 const $ = (q, r = document) => r.querySelector(q), ui = $('#ui');
 function el(tag, cls = '', html = '', parent = ui) { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; if (parent) parent.append(e); return e; }
 function button(cls, icon, text, parent, fn, name = text) { const b = el('button', cls, (icon ? `<i>${ICON[icon]}</i>` : '') + (text ? `<span>${text}</span>` : ''), parent); b.setAttribute('aria-label', name); b.addEventListener('click', (e) => { A.start(); idle = 0; fn(e, b); }); return b; }
-let layer = null; function newLayer(cls) { if (layer) layer.remove(); layer = el('div', 'layer ' + cls); ui.prepend(layer); return layer; }
+let layer = null, lookForNew = () => {}; function newLayer(cls) { if (layer) layer.remove(); layer = el('div', 'layer ' + cls); ui.prepend(layer); if (cls === 'title') { el('div', 'ver', 'v' + version, layer); lookForNew(); } return layer; }
 const hand = el('div', 'hand', ICON.hand);
 
 /* ---------- 3D ---------- */
@@ -218,4 +219,4 @@ function step(dt) {
 function frame(ms) { requestAnimationFrame(frame); const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam); if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else room.sun.castShadow = false; } frames = 60; slow = 0; } } }
 document.fonts.load('700 40px Andika').catch(() => {}).then(() => { room.paint(); resize(); title(); step(0.016); renderer.render(scene, cam); requestAnimationFrame(TEST ? function draw() { requestAnimationFrame(draw); renderer.render(scene, cam); } : frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
 if (TEST) window.__ft = { THREE: { Raycaster: THREE.Raycaster, Vector3: THREE.Vector3 }, room: room.walls, step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, get game() { return game; }, get view() { return view; }, set view(v) { view = v; }, A, flick, start, title, players, play, finish, modes, whoScreen, create, jarScreen, boardScreen, total, use, get who() { return who; }, get round() { return round; }, PRIZES, FACES, choose, paintCap, hold1, drag, release, target, get X() { return X; }, get EZ() { return EZ; }, get LAY() { return LAY; }, spot, scene, cam, kids, paints, get color() { return color; }, makeSum, moveCam };
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));
