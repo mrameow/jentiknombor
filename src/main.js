@@ -1,5 +1,5 @@
 /* main.js — Jentik Nombor: tekan penutup yang betul, budak itu menjentiknya ke tempat kosong. */
-import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js';
+import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js'; import * as W from './who.js';
 import * as THREE from 'three';
 import { clamp, lerp, canvasTex, toon } from './art.js';
 import { buildRoom, BOARD, DESK, UNIT } from './room.js';
@@ -7,17 +7,20 @@ import { makePupil, makeHand } from './pupils.js';
 import { makeCap, CAP, COLORS } from './caps.js';
 import { makeParticles } from './effects.js';
 import { makeSum, LEVELS } from './sums.js';
-import { PRIZES, FACES, capImg } from './pictures.js';
+import { PRIZES, capImg } from './pictures.js';
 import { ICON } from './icons.js';
 import * as A from './audio.js';
 
 const TEST = location.search === '?test', load = (k, d) => { if (TEST) return d; try { return JSON.parse(localStorage.getItem('jentik-' + k)) ?? d; } catch (e) { return d; } }, save = (k, v) => { if (TEST) return; try { localStorage.setItem('jentik-' + k, JSON.stringify(v)); } catch (e) { /* main tanpa simpan */ } };
-/* pemain disimpan dalam peranti ini sahaja: { id, name, pic, hero, color, caps: { raya: 2 }, level, done } */
-const okPlayer = (p) => p && typeof p.id === 'number' && FACES[p.pic], players = [].concat(load('players', [])).filter(okPlayer).map(p => ({ ...p, name: String(p.name).slice(0, 10), hero: p.hero === 'girl' ? 'girl' : 'boy', color: COLORS.includes(p.color) ? p.color : 'green', caps: Object.fromEntries(Object.entries(p.caps || {}).filter(([k, n]) => PRIZES[k] && n > 0)), level: clamp(p.level | 0, 0, 3), done: [].concat(p.done || []) }));
-let who = players.find(p => p.id === load('last', 0)) || null, hero = who ? who.hero : 'boy', color = who ? who.color : 'green', musicOn = load('music', true) !== false; A.setMusic(musicOn);
-const total = (p) => Object.values(p.caps).reduce((a, b) => a + b, 0), rim = (p) => '#' + CAP[p.color][1].toString(16).padStart(6, '0'), keep = () => save('players', players), safe = (t) => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const ranked = () => { const L = players.slice().sort((a, b) => total(b) - total(a)); return L.map(p => ({ p, rank: 1 + L.filter(q => total(q) > total(p)).length })); };
-function drawBoard() { const all = ranked().filter(q => total(q.p) > 0), top = all.slice(0, 6), me = all.find(q => q.p === who); if (me && !top.includes(me)) top[5] = me; room.board.draw(top.map(({ p, rank }) => ({ rank, name: p.name, pic: p.pic, rim: rim(p), n: total(p), me: p === who }))); }
+/* siapa pemain: sama dengan menu dan semua permainan lain (who.js). Di sini: { hero, color, caps: { raya: 2 }, level, done } bagi setiap murid */
+const old = [].concat(load('players', [])).filter(p => p && p.id), fix = (p, v) => { v = v || old.find(q => 'j' + q.id === p.id) || {}; return { id: p.id, name: p.name, face: p, hero: v.hero === 'girl' ? 'girl' : 'boy', color: COLORS.includes(v.color) ? v.color : 'green', caps: Object.fromEntries(Object.entries(v.caps || {}).filter(([k, n]) => PRIZES[k] && n > 0)), level: clamp(v.level | 0, 0, 3), done: [].concat(v.done || []) }; };
+const players = () => W.all('jentik-player').map(p => who && p.id === who.id ? who : fix(p, p.v));
+let who = null, hero = 'boy', color = 'green', musicOn = load('music', true) !== false; A.setMusic(musicOn);
+function use(p) { who = p; hero = p.hero; color = p.color; }
+function mine() { const p = W.now(); who = null; if (p) { use(fix(p, TEST ? {} : W.load('jentik-player', null))); keep(); } }
+const total = (p) => Object.values(p.caps).reduce((a, b) => a + b, 0), rim = (p) => '#' + CAP[p.color][1].toString(16).padStart(6, '0'), keep = () => { if (TEST || !who) return; const { hero, color, caps, level, done } = who; W.save('jentik-player', { hero, color, caps, level, done }); W.prize('jentiknombor', total(who), 0, 'caps'); }, safe = (t) => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const ranked = () => { const L = players().sort((a, b) => total(b) - total(a)); return L.map(p => ({ p, rank: 1 + L.filter(q => total(q) > total(p)).length })); };
+function drawBoard() { const all = ranked().filter(q => total(q.p) > 0), top = all.slice(0, 6), me = all.find(q => q.p === who); if (me && !top.includes(me)) top[5] = me; room.board.draw(top.map(({ p, rank }) => ({ rank, name: p.name, img: W.image(p.face, drawBoard), back: W.colourOf(p.face), rim: rim(p), n: total(p), me: p === who }))); }
 
 /* ---------- halaman ---------- */
 const $ = (q, r = document) => r.querySelector(q), ui = $('#ui');
@@ -43,7 +46,7 @@ function reach(to, sec, curl, done, ease = 'io') { const h = hands[hero].near, s
 const flat = (r, tex, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); m.position.y = y; return m; };
 const haloT = canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 22, 64, 64, 64); g.addColorStop(0, 'rgba(255,240,130,1)'); g.addColorStop(0.55, 'rgba(255,236,120,.75)'); g.addColorStop(1, 'rgba(255,236,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 const deco = new THREE.Group(), decoHalo = flat(1.75, haloT, 0.02); desk.add(deco); deco.add(decoHalo); const paints = COLORS.map((c, i) => { const k = makeCap(c); k.position.set((i % 3 - 1) * 2.75, 0, i < 3 ? -1.5 : 1.45); k.scale.setScalar(1.75); k.userData.c = c; deco.add(k); return k; });
-function paintCap(c) { if (view !== 'title') return; A.start(); color = c; if (who) { who.color = c; keep(); const i = $('.chip img', layer); if (i) i.outerHTML = capImg(who.pic, rim(who)); } A.fx('land'); const k = paints.find(p => p.userData.c === c); tween(0.45, q => { k.position.y = Math.sin(q * Math.PI) * 1.6; k.rotation.y = q * Math.PI * 2; }, null, 'line'); }
+function paintCap(c) { if (view !== 'title') return; A.start(); color = c; if (who) { who.color = c; keep(); } A.fx('land'); const k = paints.find(p => p.userData.c === c); tween(0.45, q => { k.position.y = Math.sin(q * Math.PI) * 1.6; k.rotation.y = q * Math.PI * 2; }, null, 'line'); }
 
 /* ---------- masa: semua ikut jam permainan ---------- */
 let now = 0, jobs = [], idle = 0, view = 'title', camNow = null, narrow = 0, game = null;
@@ -81,6 +84,7 @@ function paper(l) {
 const sheets = new Map(); function papers() { if (!sheets.has(LAY)) { const m = paper(LAY); sheets.set(LAY, m); sheet.add(m); } for (const [l, m] of sheets) m.visible = l === LAY; }
 const ask = flat(0.62, null, 0.06), askT = () => canvasTex(256, 256, (x) => { x.font = '700 200px Readable'; x.textAlign = 'center'; x.lineJoin = 'round'; x.strokeStyle = '#3a2413'; x.lineWidth = 22; const m = x.measureText('?'), y = 128 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; x.strokeText('?', 128, y); x.fillStyle = '#ffb52e'; x.fillText('?', 128, y); });
 /* anak panah: menunjukkan ke mana penutup akan pergi */
+mine(); W.setup({ lang: 'ms', sound: (k) => { A.start(); A.fx(k === 'yes' ? 'yes' : 'tap'); }, changed() { mine(); title(); } });
 const arrow = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.9).rotateX(-Math.PI / 2).translate(0, 0.05, -1.75), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(128, 304, (x) => { x.lineJoin = 'round'; x.beginPath(); x.moveTo(64, 10); x.lineTo(118, 92); x.lineTo(84, 92); x.lineTo(84, 292); x.lineTo(44, 292); x.lineTo(44, 92); x.lineTo(10, 92); x.closePath(); x.fillStyle = '#fffaf0'; x.fill(); x.strokeStyle = '#3a2413'; x.lineWidth = 9; x.stroke(); }) })); arrow.visible = false; desk.add(arrow);
 let ready = false; function prepare() { if (!ready) { ready = true; ask.material.map = askT(); ask.material.needsUpdate = true; sheet.add(ask); } }
 
@@ -91,27 +95,12 @@ function title() {
   clean(); view = 'title'; deco.visible = true; drawBoard(); for (const k of Object.values(kids)) { k.userData.pose('table'); k.userData.look('smile'); }
   const L = newLayer('title'); corners(L); el('h1', 'logo', '<img src="logo.png" alt="Jentik Nombor" draggable="false">', L);
   homeButton((tap) => { if (!L.isConnected) return; L.classList.add('homed'); button('btn small', 'home', '', $('.corner.l', L), () => { A.fx('tap'); tap(); }, 'Semua permainan'); });
-  if (who) button('chip', '', `${capImg(who.pic, rim(who))}<b>${safe(who.name)}</b>`, L, () => { A.fx('tap'); whoScreen(); }, 'Tukar pemain: ' + who.name);
+  W.chip(L);
   const side = el('div', 'side', '', L); button('btn tag', 'cup', 'Juara', side, () => { A.fx('tap'); boardScreen(); }, 'Papan juara'); if (who) button('btn tag', 'jar', 'Balang', side, () => { A.fx('tap'); jarScreen(); }, 'Balang saya');
-  const m = el('div', 'menu', '', L), pick = (k, t) => { const b = button('who ' + k + (hero === k ? ' on' : ''), '', t, m, () => choose(k)); b.dataset.k = k; }; pick('boy', 'Lelaki'); const go = button('btn go', 'play', 'Main', m, () => { A.fx('tap'); who && seen ? modes() : players.length ? whoScreen(true) : create(true); }); pick('girl', 'Perempuan'); point(() => over(go), 4);
+  const m = el('div', 'menu', '', L), pick = (k, t) => { const b = button('who ' + k + (hero === k ? ' on' : ''), '', t, m, () => choose(k)); b.dataset.k = k; }; pick('boy', 'Lelaki'); const go = button('btn go', 'play', 'Main', m, () => { A.fx('tap'); W.need(modes); }); pick('girl', 'Perempuan'); point(() => over(go), 4);
 }
-let seen = false; /* sudah pilih pemain sejak permainan dibuka */
-function use(p) { who = p; seen = true; hero = p.hero; color = p.color; save('last', p.id); }
 function choose(k) { if (view !== 'title') return; A.start(); hero = k; if (who) { who.hero = k; keep(); } A.fx('tap'); const o = k === 'boy' ? 'girl' : 'boy'; kids[k].userData.pose('wave'); kids[k].userData.look('happy'); kids[o].userData.pose('table'); kids[o].userData.look('smile'); document.querySelectorAll('.who').forEach(b => b.classList.toggle('on', b.dataset.k === k)); after(1.6, () => { if (hero === k) kids[k].userData.pose('table'); }); }
 function panel(cls, head) { pointer = null; const L = newLayer('board ' + cls), l = el('div', 'corner l', '', L); button('btn small', 'back', '', l, () => { A.fx('tap'); title(); }, 'Kembali'); el('h2', '', head, L); return L; }
-/* siapa main? */
-function whoScreen(go = false, bin = false) {
-  if (!players.length) return create(go); const L = panel('people', bin ? 'Buang siapa?' : 'Siapa main?'), box = el('div', 'grid scroll', '', L);
-  if (!bin) button('card new', 'plus', 'Baru', box, () => { A.fx('tap'); create(go); }, 'Pemain baru');
-  for (const p of players) button('card' + (p === who && !bin ? ' on' : '') + (bin ? ' bin' : ''), '', `${capImg(p.pic, rim(p))}<b>${safe(p.name)}</b>`, box, () => { A.fx('tap'); if (bin) return remove(p, go); use(p); go ? modes() : title(); }, p.name);
-  const c = el('div', 'corner r', '', L); button('btn small' + (bin ? ' on' : ''), 'bin', '', c, () => { A.fx('tap'); whoScreen(go, !bin); }, 'Buang pemain');
-}
-function remove(p, go) { const L = panel('ask', `Buang ${safe(p.name)}?`); el('p', 'note', `${capImg(p.pic, rim(p))} ${total(p)} penutup akan hilang.`, L); const d = el('div', 'row', '', L); button('btn', 'back', 'Tidak', d, () => { A.fx('tap'); whoScreen(go); }).dataset.back = ''; button('btn red', 'bin', 'Buang', d, () => { A.fx('soft'); players.splice(players.indexOf(p), 1); if (who === p) { who = null; seen = false; save('last', 0); } keep(); players.length ? whoScreen(go) : title(); }); }
-function create(go) {
-  const L = panel('make', 'Nama saya'), used = new Set(players.map(p => p.pic)); let pic = Object.keys(FACES).find(k => !used.has(k)) || 'kucing'; const inp = document.createElement('input'); Object.assign(inp, { type: 'text', maxLength: 10, autocomplete: 'off', spellcheck: false, placeholder: FACES[pic][0] }); inp.setAttribute('aria-label', 'Nama'); L.append(inp);
-  const box = el('div', 'grid faces', '', L); for (const k in FACES) { const b = button('card' + (k === pic ? ' on' : ''), '', capImg(k), box, () => { A.fx('tap'); pic = k; inp.placeholder = FACES[k][0]; box.querySelectorAll('.card').forEach(q => q.classList.toggle('on', q === b)); }, FACES[k][0]); }
-  let made = false; const done = () => { if (made) return; made = true; inp.blur(); const p = { id: Date.now(), name: inp.value.trim().slice(0, 10) || FACES[pic][0], pic, hero, color, caps: {}, level: 0, done: [] }; players.push(p); use(p); keep(); A.fx('yes'); go ? modes() : title(); }; button('btn go', 'ok', 'Siap', L, done); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { A.start(); done(); } });
-}
 /* pilih mode dan tahap */
 const SHOW = ['2 + 1 = <u>?</u>', '4 + 3 = <u>?</u>', '4 + <u>?</u> = 7', '<u>?</u> + 8 = 15'];
 function modes() {
@@ -217,7 +206,7 @@ function step(dt) {
   /* telefon dipusing: susun semula soalan yang sama */ if (view === 'play' && game && game.phase === 'ask' && fits() !== LAY) start(game);
   const p = pointer && idle > wait ? pointer() : null; hand.classList.toggle('on', !!p); if (p) { const k = Math.abs(Math.sin(now * 3.4)); hand.style.transform = `translate(${p[0] - hand.offsetWidth * 0.4 + k * 6}px,${p[1] - 4 + k * 10}px) rotate(-14deg)`; }
 }
-function frame(ms) { requestAnimationFrame(frame); const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam); if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else room.sun.castShadow = false; } frames = 60; slow = 0; } } }
+function frame(ms) { requestAnimationFrame(frame); if (W.isOpen()) { last = ms; return; } const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam); if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else room.sun.castShadow = false; } frames = 60; slow = 0; } } }
 document.fonts.load('700 40px Readable').catch(() => {}).then(() => { room.paint(); resize(); title(); step(0.016); renderer.render(scene, cam); requestAnimationFrame(TEST ? function draw() { requestAnimationFrame(draw); renderer.render(scene, cam); } : frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
-if (TEST) window.__ft = { THREE: { Raycaster: THREE.Raycaster, Vector3: THREE.Vector3 }, room: room.walls, step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, get game() { return game; }, get view() { return view; }, set view(v) { view = v; }, A, flick, start, title, players, play, finish, modes, whoScreen, create, jarScreen, boardScreen, total, use, get who() { return who; }, get round() { return round; }, PRIZES, FACES, choose, paintCap, hold1, drag, release, target, get X() { return X; }, get EZ() { return EZ; }, get LAY() { return LAY; }, spot, scene, cam, kids, paints, get color() { return color; }, makeSum, moveCam };
-lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));
+if (TEST) window.__ft = { THREE: { Raycaster: THREE.Raycaster, Vector3: THREE.Vector3 }, room: room.walls, step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, get game() { return game; }, get view() { return view; }, set view(v) { view = v; }, A, flick, start, title, play, finish, modes, jarScreen, boardScreen, total, use, get who() { return who; }, get round() { return round; }, PRIZES, choose, paintCap, hold1, drag, release, target, get X() { return X; }, get EZ() { return EZ; }, get LAY() { return LAY; }, spot, scene, cam, kids, paints, get color() { return color; }, makeSum, moveCam };
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title') && !W.isOpen());
